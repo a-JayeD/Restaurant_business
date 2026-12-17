@@ -1,0 +1,6 @@
+{
+  "name": "RasoiOS — Restaurant Management System",
+  "description": "Mobile-first multi-restaurant operating system and QR digital menu platform built for restaurants in Bangladesh, featuring Admin, Owner, Waiter, Chef, and Public Menu experiences.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

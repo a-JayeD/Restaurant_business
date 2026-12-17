@@ -1,0 +1,1317 @@
+RESTAURANT MANAGEMENT SYSTEM
+## System Architecture, Requirements, Database & UI/UX Foundation
+
+Act as a senior software architect, product designer, database engineer and mobile-first UX specialist.
+
+I want to build a simple but professional restaurant management system for restaurants in Bangladesh.
+
+The product should be extremely easy to use, even for restaurant employees with limited literacy or technical knowledge.
+
+This is a commercial product concept. Initially, I will host and operate it using free-tier services. However, the architecture must support multiple restaurants and future business expansion.
+
+Do not start implementing the complete application yet. First establish a detailed and implementation-ready foundation.
+
+---
+
+# 1. PRODUCT CONCEPT
+
+Build an installable Progressive Web Application (PWA) that works like a mobile application.
+
+There are four user experiences:
+
+1. Platform Admin
+2. Restaurant Owner
+3. Waiter
+4. Chef
+
+Customers do not have accounts. They scan a restaurant QR code and see its public digital menu.
+
+There must be ONE login screen for all authenticated users.
+
+Nobody chooses a role during login.
+
+The system identifies the user's permissions after successful phone-number and password authentication and redirects them to the appropriate dashboard.
+
+There must be NO public account registration.
+
+Only the platform admin can create restaurant accounts. Restaurant owners can create their own employee accounts.
+
+# 2. ROLES AND PERMISSIONS
+
+## A. PLATFORM ADMIN
+
+Only the platform admin can:
+
+- Create restaurants.
+- Edit restaurant information.
+- Activate, deactivate or restore restaurant accounts.
+- Manage restaurant subscriptions/monthly fee records.
+- View all registered restaurants.
+- Reset owner credentials through a secure process.
+- View platform-level account status.
+
+Restaurant creation fields:
+
+- Restaurant name
+- Owner name
+- Owner phone number
+- Restaurant contact number
+- Location/address
+- Initial owner password
+- Monthly fee
+- Account creation date
+- Account status
+
+No restaurant should be able to create its own account.
+
+Never permanently delete financial records when deactivating a restaurant.
+
+## B. RESTAURANT OWNER
+
+Owner can:
+
+### Employee Management
+
+- Add waiter.
+- Add chef.
+- Edit employee details.
+- Deactivate employees.
+- Reset employee passwords.
+
+Employee fields:
+
+- Name
+- Phone number
+- Short address
+- Optional profile image
+- Role
+- Password
+- Employment status
+
+### Menu Management
+
+- Add menu categories.
+- Add food and beverage items.
+- Edit items.
+- Remove/archive items.
+- Change item availability.
+- Set item prices.
+- Upload images.
+- Add Bangla and English item names and descriptions.
+- Select from 4–5 professionally designed menu templates.
+
+Changing the menu template must never alter the actual menu records.
+
+### Table Management
+
+- Add tables.
+- Edit table numbers/names.
+- Deactivate tables.
+- View current table status.
+- View active dining sessions and orders.
+
+Table status:
+
+- Available = Green
+- Occupied = Red
+
+Always show text and icons alongside colors.
+
+### Sales Statistics
+
+Owner dashboard should display:
+
+- Today's billed sales.
+- Today's money collected.
+- Outstanding dues.
+- Total orders.
+- Number of occupied tables.
+
+Owner should be able to drill down:
+
+Today's Sales → Detailed Sales → Waiter/Payment Collector → Individual Bills → Full Bill Details.
+
+Maintain separate attribution for:
+
+- Employee who created the original order.
+- Employee who picked up the order.
+- Employee who collected the payment.
+
+The sales collection report should primarily attribute received payments to the employee who collected them.
+
+Also provide a separate report of orders created by employees.
+
+Owner must have a separate simple manual-sale recording function for direct sales that were not processed through the waiter interface. Do not give the owner the complete waiter ordering interface.
+
+Due records must contain a reason/note.
+
+# 3. WAITER WORKFLOW
+
+Waiter logs in using their assigned phone number and password.
+
+Waiter dashboard:
+
+- Table overview.
+- Green available tables.
+- Red occupied tables.
+- Active orders.
+- Ready orders.
+- Notifications.
+
+When a waiter selects a table:
+
+1. Open the restaurant's active menu.
+2. Select food items.
+3. Change quantities.
+4. Add item-specific customization.
+5. Review the order.
+6. Confirm the order.
+
+Customization examples:
+
+- Extra spicy
+- Extra cheese
+- Less salt
+- No onion
+- Custom notes
+
+After confirmation, the system sends the order to the chef interface.
+
+The waiter gets two primary options:
+
+- Take More Order
+- Make Bill
+
+An occupied table may contain multiple separate orders, created by different waiters.
+
+All orders must remain independently identifiable.
+
+Waiters must be able to view and continue working on active orders created by other waiters.
+
+## Bill workflow
+
+A waiter can select one or more unbilled orders belonging to the table session and generate a bill.
+
+The bill must show:
+
+- Restaurant information
+- Table number
+- Original order details
+- Item names
+- Quantity
+- Unit prices
+- Item adjustments
+- Total amount
+
+The waiter must be able to correct item quantities or remove items during billing.
+
+Example: The customer originally ordered two water bottles but consumed only one. The waiter should be able to reduce the quantity from two to one.
+
+Important financial safeguards:
+
+- Never silently delete finalized transaction records.
+- Preserve the original order data.
+- Record every item adjustment, its previous and updated quantity, reason, employee and timestamp.
+- If an item has already entered preparation, notify the kitchen of the change.
+- If an item has already been served, require an appropriate authorized correction rather than silently removing the charge.
+
+## Payment
+
+Support:
+
+- Fully paid.
+- Partially paid.
+- Due.
+
+Payment records must include:
+
+- Amount received.
+- Remaining due.
+- Payment method.
+- Employee who collected the money.
+- Date and time.
+- Due reason/note when a balance remains.
+
+After payment processing, show the receipt.
+
+The waiter must have a clear action:
+
+"টেবিল খালি / TABLE IS EMPTY NOW"
+
+This closes the active dining session and changes the table status to available.
+
+Do not allow a session to close while unbilled orders remain. A documented outstanding due can remain after closing.
+
+# 4. CHEF WORKFLOW
+
+Chef interface must be extremely simple.
+
+Chef sees separate order tickets.
+
+Example:
+
+Order #101 — Table 04
+- Burger × 2
+- Momo × 1
+- Ramen × 1
+
+Order #102 — Table 02
+- Coffee × 2
+
+The chef should have only two primary actions per order:
+
+1. Proceeding / রান্না শুরু
+2. Ready / তৈরি
+
+Order state:
+
+New → Preparing → Ready → Picked Up
+
+Once ready:
+
+- Notify all active waiters.
+- Show table number.
+- Show order details.
+- Show the original waiter.
+- Provide a large "Picked Up / নিয়ে গেছি" button.
+
+Any available waiter can collect the ready order.
+
+Record which waiter actually picked it up.
+
+Do not restrict collection to the original waiter.
+
+Keep kitchen interactions extremely fast. Avoid complex screens and excessive typing.
+
+# 5. CUSTOMER MENU
+
+The customer needs no application installation and no login.
+
+The customer scans a QR code and opens the restaurant's public menu URL directly in a mobile browser.
+
+Customer can:
+
+- See restaurant identity.
+- Browse categories.
+- View item names.
+- View item images.
+- View prices.
+- Read descriptions.
+- See item availability.
+- Browse the menu using the selected template.
+
+Customer cannot place orders or make payments in version 1.
+
+Create an owner-accessible QR generation and download feature.
+
+The QR should link to a stable public restaurant menu URL. Regenerating the visual QR should not unnecessarily change the restaurant's URL.
+
+# 6. UI/UX DESIGN — EXTREMELY IMPORTANT
+
+The visual quality of this product is a major requirement.
+
+I want a modern, premium, eye-catching and smooth interface.
+
+Use Apple's iPhone Liquid Glass design language as inspiration, but do not blindly copy iOS.
+
+Design principles:
+
+- Beautiful glass-inspired surfaces.
+- Subtle frosted panels.
+- Soft shadows.
+- Rounded cards.
+- Clean typography.
+- Excellent spacing.
+- Modern icons.
+- Smooth transitions.
+- Professional visual hierarchy.
+- Responsive layouts.
+- Purposeful animations.
+
+Do not sacrifice usability for decoration.
+
+This application will be used inside busy restaurants, sometimes with inexpensive Android phones, poor lighting and limited technical knowledge.
+
+Therefore:
+
+- Large buttons.
+- Large readable text.
+- Minimum 48px touch targets; preferably 56px for main operational actions.
+- Clear visual feedback.
+- Minimal typing.
+- Icon + Bangla label + English helper label.
+- No icon-only important actions.
+- No hidden essential functions.
+- High contrast.
+- Consistent navigation.
+- Simple confirmation dialogues.
+- Obvious success/error states.
+
+### Language
+
+Default interface should use natural Bangladeshi Bangla mixed with simple English.
+
+Example:
+
+- নতুন অর্ডার / New Order
+- টেবিল নির্বাচন / Select Table
+- রান্না শুরু / Start Preparing
+- তৈরি হয়েছে / Ready
+- নিয়ে গেছি / Picked Up
+- বিল তৈরি / Make Bill
+- টাকা গ্রহণ / Payment Received
+
+Provide a language setting:
+
+- Bangla
+- English
+- Bangla + English
+
+Use appropriate Bangla typography and sensible fallbacks.
+
+Consider optional audio assistance for key actions where the device supports Bangla speech synthesis. It must not be required for normal operation.
+
+### Accessibility
+
+Design for users with limited literacy.
+
+Use:
+
+- Familiar visual symbols.
+- Icons with labels.
+- Distinct action colors.
+- Consistent button positions.
+- Simple first-use guidance.
+- Optional audio help.
+- Clear status illustrations.
+
+Never use color alone to communicate table or order status.
+
+### Animations
+
+Use smooth but restrained animations.
+
+Examples:
+
+- Page transitions.
+- Card entrance.
+- Button feedback.
+- Table state updates.
+- Order status transitions.
+- Notifications.
+- Loading states.
+
+Respect reduced-motion accessibility settings.
+
+Kitchen and waiter actions must remain fast. Do not introduce animations that slow down operation.
+
+# 7. DIGITAL MENU TEMPLATES
+
+Design five distinct professional menu templates:
+
+1. Classic Restaurant — elegant and traditional.
+2. Modern Cards — food photography and attractive cards.
+3. Minimal Menu — simple and fast browsing.
+4. Premium Dark — luxurious restaurant appearance.
+5. Bengali Heritage — subtle Bangladeshi cultural character with modern presentation.
+
+Each template must be independently previewable.
+
+All templates must use the same menu data.
+
+Menu must load quickly on ordinary mobile internet.
+
+Images should be optimized and lazy-loaded.
+
+# 8. TECHNICAL ARCHITECTURE
+
+Preferred starting architecture:
+
+- React
+- TypeScript
+- Vite
+- Responsive PWA
+- Supabase PostgreSQL
+- Supabase Auth
+- Supabase Storage
+- Supabase Realtime
+- Supabase Edge Functions
+- GitHub
+- Cloudflare Pages or another suitable free frontend host
+
+Evaluate the stack and modify it only when there is a strong technical reason.
+
+Keep deployment simple.
+
+Use server-side trusted functions for privileged operations.
+
+Never expose a Supabase service-role/secret key in browser code.
+
+Use proper database Row Level Security (RLS).
+
+Build tenant isolation from the beginning.
+
+Every restaurant's data must be separated.
+
+A user may belong to more than one restaurant in the future. If a user has multiple restaurant memberships, provide a workspace selection after authentication. This is not a role-selection screen.
+
+Use Bangladesh as the default timezone: Asia/Dhaka.
+
+Store timestamps consistently and display them in restaurant-local time.
+
+# 9. DATA MODEL
+
+Design a complete normalized relational database.
+
+At minimum, consider:
+
+- restaurants
+- user_profiles
+- restaurant_memberships
+- restaurant_tables
+- table_sessions
+- menu_categories
+- menu_items
+- menu_templates
+- orders
+- order_items
+- order_status_events
+- order_item_adjustments
+- bills
+- bill_items
+- payments
+- due_records
+- notifications
+- audit_logs
+- direct_sales
+- system_settings
+
+Add appropriate foreign keys, indexes, constraints and timestamps.
+
+Store price snapshots in order/bill items. Changing a menu price later must not modify historical sales records.
+
+Avoid hard-deleting financial data.
+
+Design database transactions carefully to prevent duplicate orders, duplicate payments, incorrect totals and race conditions.
+
+Every important financial operation must be auditable.
+
+# 10. DELIVERABLES FOR THIS PHASE
+
+Create a detailed documentation folder:
+
+docs/
+
+Include:
+
+1. PRODUCT_REQUIREMENTS.md
+2. SYSTEM_ARCHITECTURE.md
+3. ROLE_PERMISSION_MATRIX.md
+4. USER_WORKFLOWS.md
+5. DATABASE_DESIGN.md
+6. DATABASE_ERD.md
+7. UI_UX_DESIGN_SYSTEM.md
+8. SCREEN_MAP.md
+9. SECURITY_MODEL.md
+10. API_AND_REALTIME_DESIGN.md
+11. IMPLEMENTATION_ROADMAP.md
+
+Include Mermaid diagrams where appropriate:
+
+- System architecture
+- Database ERD
+- Role hierarchy
+- Order lifecycle
+- Payment lifecycle
+- Table session lifecycle
+- Notification workflow
+- Authentication workflow
+
+Ensure the workflows and diagrams match the actual specifications.
+
+Do not write the complete application yet.
+
+First inspect the requirements, resolve any conflicting assumptions using sensible defaults, document those decisions, establish the system architecture and propose the complete folder structure.
+
+Be practical. Do not introduce unnecessary features.
+
+The goal is a small, reliable, beautiful restaurant operating system.
+BUILD THE COMPLETE RESTAURANT MANAGEMENT SYSTEM
+
+You have already completed the system requirements, architecture, database design, workflows and UI/UX foundation for this restaurant management system.
+
+Now implement the complete working application inside the project repository.
+
+Act as a senior full-stack developer, mobile UX engineer, Supabase expert and QA-focused software engineer.
+
+Do not merely create a frontend prototype. Implement a real, database-connected application with working authentication, authorization, business logic and realtime communication.
+
+Follow the documentation produced in Prompt 1.
+
+If there is a conflict between a proposed design and the agreed business requirements, prioritize the business requirements and document the resolution.
+
+---
+
+# 1. DEVELOPMENT RULES
+
+- Work directly inside the project repository.
+- Follow the approved architecture and folder structure.
+- Build reusable components.
+- Use TypeScript properly.
+- Keep code clean and modular.
+- Avoid unnecessary dependencies.
+- Do not create fake buttons.
+- Do not use hardcoded sample data as the actual application database.
+- Use demo data only in an explicitly marked demo environment.
+- All critical actions must work with the real backend.
+- Do not put privileged credentials in frontend code.
+- Do not leave major features as TODO placeholders.
+- Do not claim a feature is complete until it has been tested.
+
+Build in logical modules. After completing each module, run relevant checks before moving to the next one.
+
+Do not dump the entire codebase into the chat. Implement files in the repository.
+
+# 2. APPLICATION MODULES
+
+Implement the following modules.
+
+## MODULE A — AUTHENTICATION
+
+Create one universal login screen.
+
+Fields:
+
+- Phone number
+- Password
+
+No role selection.
+
+No registration link.
+
+After authentication:
+
+- Platform admin → Admin Dashboard.
+- Restaurant owner → Owner Dashboard.
+- Waiter → Waiter Dashboard.
+- Chef → Kitchen Dashboard.
+
+For users with multiple restaurant memberships, show a simple restaurant workspace selector after login.
+
+Implement:
+
+- Secure password authentication.
+- Session persistence.
+- Logout.
+- Password change.
+- Owner-managed employee password reset.
+- Admin-managed owner password reset.
+- Account deactivation.
+- Proper error messages.
+
+Use Supabase Auth or another architecture-approved secure authentication method.
+
+When creating employees from the owner interface, use a trusted server-side Edge Function or equivalent.
+
+Never store plaintext passwords in application tables.
+
+Never expose a service-role key in the frontend.
+
+Phone numbers must be consistently normalized, preferably to the Bangladesh international format (+880).
+
+There must be no public self-registration.
+
+## MODULE B — ADMIN DASHBOARD
+
+Implement:
+
+- Platform overview.
+- Restaurant listing.
+- Restaurant creation.
+- Restaurant editing.
+- Restaurant activation/deactivation.
+- Owner account management.
+- Subscription/monthly fee records.
+- Restaurant search.
+- Restaurant status filtering.
+- Account activity overview.
+
+Create a professional mobile-friendly admin interface.
+
+Restaurant creation must create the restaurant record, owner identity and owner membership securely.
+
+Prevent duplicate phone identities.
+
+If a phone identity already exists, handle membership assignment safely instead of creating a conflicting account.
+
+## MODULE C — OWNER DASHBOARD
+
+Create a clean and easy dashboard.
+
+Main navigation:
+
+- Home
+- Employees
+- Menu
+- Tables
+- Sales
+- Direct Sales
+- Settings
+
+### Home
+
+Display:
+
+- Today's billed sales.
+- Today's collection.
+- Outstanding dues.
+- Total orders.
+- Occupied tables.
+- Recent activity.
+
+Make each statistic clickable where appropriate.
+
+### Employees
+
+Implement:
+
+- Add waiter.
+- Add chef.
+- Edit profile.
+- Upload optional profile image.
+- Change phone number.
+- Reset password.
+- Deactivate employee.
+- Search and filter.
+
+Use clear role indicators.
+
+A deactivated employee must not be able to access the restaurant account.
+
+### Menu Management
+
+Implement full CRUD operations:
+
+- Categories.
+- Menu items.
+- Images.
+- Item prices.
+- Bangla and English item names.
+- Descriptions.
+- Availability.
+- Ordering and display sequence.
+
+Support the five menu templates from Prompt 1.
+
+Implement a visual template selector with preview.
+
+Allow the owner to preview the public menu before publishing changes.
+
+Provide an option to temporarily hide an item without permanently deleting its historical data.
+
+### Table Management
+
+Implement:
+
+- Add table.
+- Edit table.
+- Disable table.
+- View occupied/available state.
+- Open active session.
+- View current orders.
+
+Use:
+
+Green = Available.
+
+Red = Occupied.
+
+Also use text and icons.
+
+Do not rely on color alone.
+
+### Direct Sales
+
+The owner must NOT receive the complete waiter order-taking interface.
+
+Provide a separate, simple direct-sale recording form.
+
+This allows the owner to record sales that happen outside the regular waiter process.
+
+Allow the owner to:
+
+- Add one or more menu items or a custom sale description.
+- Enter quantities and prices.
+- Enter payment received.
+- Record full or partial payment.
+- Add a due reason if money remains unpaid.
+- Save the transaction.
+
+Attribute these transactions to the owner.
+
+Record that they are direct sales, not waiter-generated table orders.
+
+# 3. MODULE D — WAITER INTERFACE
+
+Design the waiter interface specifically for fast mobile operation.
+
+The home screen should prominently display the restaurant's tables.
+
+Each table should be a large clickable card.
+
+Available table:
+Green visual treatment + Available label.
+
+Occupied table:
+Red visual treatment + Occupied label.
+
+Show active order count where relevant.
+
+## Order creation
+
+When the waiter selects a table:
+
+- Load the current menu.
+- Display categories.
+- Allow item search.
+- Display attractive food images when available.
+- Allow quantity selection.
+- Allow customization.
+- Show the running total.
+- Show a clear confirmation action.
+
+Customization should be easy.
+
+Provide quick options such as:
+
+- Extra spicy.
+- Extra cheese.
+- Less salt.
+- No onion.
+- Custom note.
+
+Allow additional customizations without making the interface complicated.
+
+## Order confirmation
+
+On confirmation:
+
+1. Create a distinct order record.
+2. Save all item snapshots.
+3. Associate the order with the correct restaurant, table and active session.
+4. Store the creating waiter.
+5. Send a realtime update to the kitchen.
+6. Update the table state.
+7. Show a clear success screen.
+
+Prevent accidental duplicate submissions.
+
+After successful confirmation, show:
+
+- Take More Order.
+- Make Bill.
+
+## Active order management
+
+Every waiter must be able to view all active orders of the restaurant.
+
+They must be able to identify:
+
+- Table.
+- Order number.
+- Original waiter.
+- Items.
+- Kitchen status.
+- Ready status.
+- Pickup status.
+
+Do not allow one waiter to modify another waiter's financial history without proper authorization.
+
+## Bill generation
+
+Allow a waiter to select unbilled orders belonging to the same dining session.
+
+Create a bill using the selected orders.
+
+Keep the original order records separately identifiable.
+
+The bill must contain:
+
+- Restaurant name.
+- Restaurant contact information.
+- Table number.
+- Bill number.
+- Order details.
+- Item quantities.
+- Unit prices.
+- Adjustments.
+- Subtotal.
+- Applicable charges or discount only where configured.
+- Total amount.
+- Payment information.
+
+### Item corrections
+
+Allow waiters to edit quantities and remove items while preparing the bill.
+
+Example:
+
+Original order: Water Bottle × 2.
+
+Customer consumed: Water Bottle × 1.
+
+Updated bill: Water Bottle × 1.
+
+Record the correction in an adjustment log.
+
+Never overwrite or erase the original event.
+
+Require an adjustment reason for changes to confirmed orders.
+
+Notify the chef when a confirmed kitchen ticket changes.
+
+If preparation or delivery has already occurred, show an explicit warning and apply the authorization rules defined in the security model.
+
+## Payment recording
+
+Implement:
+
+- Fully paid.
+- Partially paid.
+- Unpaid/due.
+
+Provide payment method selection:
+
+- Cash.
+- bKash.
+- Nagad.
+- Card.
+- Other.
+
+These are manual payment records, not payment gateway integrations.
+
+Save each payment separately.
+
+Record:
+
+- Amount received.
+- Payment method.
+- Collection timestamp.
+- Payment collector.
+- Related bill.
+- Remaining due.
+- Due reason where applicable.
+
+If multiple payments are made by different waiters, preserve each collector's attribution.
+
+After bill settlement or due recording, show a clear receipt and a table-clearing action.
+
+## Table closure
+
+The waiter must see a large:
+
+"টেবিল খালি / TABLE IS EMPTY NOW"
+
+button.
+
+Before closing:
+
+- Check for unbilled orders.
+- Check kitchen statuses.
+- Show outstanding dues.
+- Confirm the action.
+
+Do not allow closure with unbilled orders.
+
+Permit documented due balances to remain after closing.
+
+Record who closed the session and when.
+
+Make sure the next customer receives a completely new session.
+
+# 4. MODULE E — CHEF / KITCHEN INTERFACE
+
+Chef interface must work efficiently on ordinary Android phones.
+
+No complex navigation.
+
+Use large, high-contrast order cards.
+
+Show orders individually.
+
+Example:
+
+ORDER #101 — TABLE 04
+
+- Burger × 2
+- Momo × 1
+- Ramen × 1
+
+ORDER #102 — TABLE 02
+
+- Coffee × 2
+
+Each order card should show its current state.
+
+Actions:
+
+- Start Preparing.
+- Mark Ready.
+
+Order lifecycle:
+
+New → Preparing → Ready → Picked Up.
+
+Once an order becomes ready:
+
+- Create a notification.
+- Notify all active waiters using Supabase Realtime.
+- Play an optional notification sound when supported.
+- Show a visible ready indicator.
+
+The original waiter should be identifiable but must not have exclusive pickup rights.
+
+Any waiter can pick up the order.
+
+On pickup:
+
+- Record the waiter.
+- Record pickup time.
+- Update the order status.
+- Remove the ticket from the pending pickup queue.
+
+Do not allow a chef to mark an order as picked up.
+
+Kitchen order changes/cancellations must be visibly communicated.
+
+# 5. MODULE F — SALES, REPORTS AND FINANCIAL RECORDS
+
+This module is critical.
+
+All totals must come from actual database records.
+
+Never generate financial statistics by counting frontend events.
+
+Implement the following reports:
+
+### Daily summary
+
+- Total billed sales.
+- Total collected money.
+- Total outstanding dues.
+- Number of orders.
+- Number of bills.
+- Direct sales.
+
+### Employee breakdown
+
+Show collection amounts by the waiter who received payments.
+
+Example:
+
+Waiter 1 — ৳8,000.
+
+Waiter 2 — ৳5,000.
+
+Waiter 3 — ৳7,000.
+
+Owner direct sales — ৳5,000.
+
+Provide drill-down:
+
+Summary → Employee → Bills → Bill Details.
+
+Also provide a separate view grouping orders by the waiter who originally created them.
+
+Do not confuse order creation attribution with payment collection attribution.
+
+### Bill details
+
+Show:
+
+- Order number(s).
+- Table.
+- Original waiter.
+- Pickup waiter.
+- Payment collector(s).
+- Item list.
+- Item adjustment history.
+- Original total.
+- Final bill total.
+- Amount received.
+- Due amount.
+- Due note.
+- Payment methods.
+- Timestamps.
+
+### Filters
+
+Provide:
+
+- Today.
+- Yesterday.
+- Last 7 days.
+- This month.
+- Custom date range.
+- Waiter.
+- Table.
+- Payment status.
+
+All money values should be handled safely using decimal/numeric database types or integer minor units, never unsafe floating-point calculations.
+
+# 6. MODULE G — CUSTOMER DIGITAL MENU
+
+Create a separate public-facing menu interface.
+
+URL structure should be stable and restaurant-specific.
+
+Example:
+
+/menu/restaurant-slug
+
+QR scanning opens this page directly.
+
+No login.
+
+No signup.
+
+No ordering.
+
+No customer account.
+
+Display:
+
+- Restaurant name.
+- Logo or cover image.
+- Address/contact information if configured.
+- Menu categories.
+- Item names in selected language.
+- Item images.
+- Prices.
+- Descriptions.
+- Availability indicators.
+
+Implement all five menu templates.
+
+Allow customers to switch menu language.
+
+Make the menu fast, responsive and visually excellent.
+
+Optimize large images and lazy-load content.
+
+Only publish active restaurant information and available menu items through public access.
+
+Do not expose staff data, financial records, owner details or internal database fields through public endpoints.
+
+# 7. QR CODE MANAGEMENT
+
+Implement restaurant-level QR generation.
+
+Requirements:
+
+- Generate QR from the stable public menu URL.
+- Display QR preview.
+- Download as PNG.
+- Provide print-friendly PDF or print page.
+- Include a simple restaurant name label.
+- Allow QR regeneration without changing the underlying menu address.
+
+Do not make the QR depend on the user being logged in.
+
+# 8. DESIGN IMPLEMENTATION
+
+Follow the design system from Prompt 1.
+
+Visual identity:
+
+- Modern.
+- Premium.
+- iPhone Liquid Glass inspired.
+- Clean.
+- Smooth.
+- Professional.
+- Mobile-first.
+
+The restaurant staff interface must prioritize usability over visual decoration.
+
+Use consistent:
+
+- Typography.
+- Spacing.
+- Colors.
+- Cards.
+- Buttons.
+- Navigation.
+- Dialogues.
+- Status indicators.
+- Loading states.
+- Empty states.
+
+Default language: Bangla + English mixed.
+
+Allow language switching.
+
+Use Bangladeshi terminology naturally.
+
+Use readable fonts supporting Bangla.
+
+Main actions should be easily accessible with one thumb.
+
+Avoid tiny text and dense tables on phones. Use responsive cards instead.
+
+Use animations responsibly.
+
+Ensure usable interfaces on narrow Android phones, tablets and desktop screens.
+
+# 9. DATABASE AND SECURITY
+
+Implement the complete database schema using SQL migrations.
+
+Create proper:
+
+- Foreign keys.
+- Constraints.
+- Indexes.
+- Database functions where necessary.
+- RLS policies.
+- Storage access policies.
+- Server-side Edge Functions.
+
+Every restaurant-related record must be associated with the appropriate restaurant identity.
+
+A restaurant must never access another restaurant's data.
+
+Roles must be validated on the backend.
+
+Do not trust frontend role checks.
+
+Protect:
+
+- Employee creation.
+- Password resets.
+- Bill adjustments.
+- Payment recording.
+- Restaurant creation.
+- Account status changes.
+- Financial reports.
+
+Create an audit history for sensitive operations.
+
+Use server-side database transactions for financial operations where possible.
+
+Use idempotency protection for payments and order creation.
+
+Do not use hard deletion for paid bills, payments or finalized orders.
+
+Support data exports for future migration.
+
+# 10. REALTIME AND ERROR HANDLING
+
+Use realtime updates where required:
+
+- New order → chef.
+- Order started/preparing → waiter.
+- Order ready → all waiters.
+- Order picked up → other waiters and kitchen.
+- Table status changed → all relevant staff dashboards.
+
+Provide clear connection status.
+
+On network failure:
+
+- Show an offline/disconnected message.
+- Prevent false success confirmations.
+- Avoid duplicate order/payment submissions.
+- Preserve safe drafts when possible.
+- Retry reads and realtime subscriptions appropriately.
+
+Do not silently queue financial transactions and show them as confirmed.
+
+# 11. PWA REQUIREMENTS
+
+Implement:
+
+- Web app manifest.
+- Service worker.
+- Installable app experience.
+- App icons.
+- Appropriate splash experience.
+- Mobile responsive layouts.
+- Update notifications when a new version is available.
+
+Cache suitable static resources and public menu content.
+
+Do not promise that order/payment processing works offline.
+
+Use HTTPS in production.
+
+# 12. DEVELOPMENT QUALITY
+
+Implement useful validation for every form.
+
+Provide:
+
+- Loading indicators.
+- Success messages.
+- Error messages.
+- Empty-state screens.
+- Confirmation dialogues.
+- Form validation.
+- Search.
+- Pagination or efficient loading for large histories.
+
+Add database seed scripts for development and demo purposes only.
+
+Separate development and production configuration.
+
+Use environment variables.
+
+Add:
+
+- .env.example
+- README.md
+- SQL migrations
+- Edge Functions source
+- Proper deployment configuration.
+
+Do not commit actual secrets.
+
+# 13. FINAL IMPLEMENTATION CHECKLIST
+
+Before considering development complete, verify:
+
+1. Admin can create a restaurant.
+2. Owner can log in.
+3. Owner can create a waiter and chef.
+4. Employee accounts can log in.
+5. Each person is redirected to the correct interface.
+6. Owner can create and edit menu items.
+7. Public QR menu works without authentication.
+8. Five menu templates display real menu data.
+9. Waiter can create multiple separate orders for one table.
+10. Chef sees separate order tickets.
+11. Chef can start and complete preparation.
+12. All waiters receive ready notifications.
+13. Any waiter can pick up a ready order.
+14. Payment and due records are correct.
+15. Waiter can make an audited bill adjustment.
+16. Owner sees correct sales and payment statistics.
+17. Employee attribution is correct.
+18. Direct owner sales are recorded separately.
+19. Table closure works correctly.
+20. Restaurant data is isolated.
+21. Authentication and RLS prevent unauthorized access.
+22. Mobile interfaces work on common screen sizes.
+
+At the end:
+
+- Summarize implemented modules.
+- Identify anything incomplete.
+- List important files.
+- List any remaining risks.
+- Provide exact commands to run the application locally.
+- Update the project documentation to reflect the implementation.
+
+Do not report successful tests that were not actually run.
+
+The final product must be functional, not merely visually attractive.
